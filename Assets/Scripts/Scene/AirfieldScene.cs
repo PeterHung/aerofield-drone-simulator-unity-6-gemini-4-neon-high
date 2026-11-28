@@ -54,20 +54,18 @@ namespace Aerofield
         private void SetupLightingAndCamera()
         {
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.75f, 0.87f, 0.93f);
-            RenderSettings.ambientEquatorColor = new Color(0.68f, 0.77f, 0.72f);
-            RenderSettings.ambientGroundColor = new Color(0.36f, 0.44f, 0.28f);
-            RenderSettings.fog = true;
-            RenderSettings.fogColor = new Color(0.80f, 0.89f, 0.92f);
-            RenderSettings.fogDensity = 0.0022f;
+            RenderSettings.ambientSkyColor = new Color(0.55f, 0.68f, 0.74f);
+            RenderSettings.ambientEquatorColor = new Color(0.48f, 0.58f, 0.52f);
+            RenderSettings.ambientGroundColor = new Color(0.26f, 0.34f, 0.20f);
+            RenderSettings.fog = false;
 
             var sunGo = new GameObject("SunLight");
             sunGo.transform.SetParent(transform, false);
-            sunGo.transform.rotation = Quaternion.Euler(46f, 34f, 0f);
+            sunGo.transform.rotation = Quaternion.Euler(48f, 35f, 0f);
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.95f, 0.86f);
-            sun.intensity = 1.15f;
+            sun.color = new Color(1f, 0.94f, 0.84f);
+            sun.intensity = 0.78f;
             sun.shadows = LightShadows.Soft;
 
             var camGo = new GameObject("AirfieldCamera");
