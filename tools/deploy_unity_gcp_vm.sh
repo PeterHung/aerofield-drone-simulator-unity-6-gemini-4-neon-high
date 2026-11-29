@@ -4,7 +4,7 @@ set -euo pipefail
 PROJECT="${GCP_PROJECT:-project-640b14f8-0334-452f-88f}"
 ZONE="${GCP_ZONE:-us-west1-a}"
 VM="${GCP_VM:-free-vm-01}"
-ZIP_URL="https://github.com/PeterHung/aerofield-drone-simulator-unity-6-gemini-4-neon-high/releases/download/v1.0.0/aerofield-unity-webgl.zip"
+ZIP_URL="https://github.com/PeterHung/aerofield-drone-simulator-unity-6-gemini-4-neon-high/releases/latest/download/aerofield-unity-webgl.zip"
 
 echo "[1/3] Downloading Unity WebGL build..."
 curl -fsSL "$ZIP_URL" -o /tmp/aerofield-unity-webgl.zip
@@ -38,9 +38,9 @@ class UnityWebHandler(http.server.SimpleHTTPRequestHandler):
         ".html": "text/html; charset=utf-8",
     }
     def end_headers(self):
-        if self.path.endswith(".html") or self.path == "/":
-            self.send_header("Cache-Control", "no-cache")
-        elif self.path.endswith((".wasm", ".data", ".js")):
+        if self.path.endswith((".html", ".data", ".js")) or self.path == "/":
+            self.send_header("Cache-Control", "no-cache, must-revalidate")
+        elif self.path.endswith(".wasm"):
             self.send_header("Cache-Control", "public, max-age=86400")
         super().end_headers()
 

@@ -66,8 +66,8 @@ namespace Aerofield
         public void Initialize(AerofieldApp app)
         {
             App = app;
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (_font == null) _font = Font.CreateDynamicFontFromOSFont("PingFang TC", 16);
+            _font = Resources.Load<Font>("Fonts/NotoSansTC");
+            if (_font == null) _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             var canvasGo = new GameObject("WorkstationCanvas");
             canvasGo.transform.SetParent(transform, false);
@@ -103,7 +103,7 @@ namespace Aerofield
             return rt;
         }
 
-        private Text MakeText(Transform parent, string content, int size, Color color, TextAnchor align = TextAnchor.MiddleLeft)
+        private Text MakeText(Transform parent, string content, int size, Color color, TextAnchor align = TextAnchor.MiddleLeft, float preferredHeight = -1f)
         {
             var go = new GameObject("Text");
             go.transform.SetParent(parent, false);
@@ -115,6 +115,12 @@ namespace Aerofield
             t.alignment = align;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Overflow;
+            if (preferredHeight > 0f)
+            {
+                var le = go.AddComponent<LayoutElement>();
+                le.minHeight = preferredHeight;
+                le.preferredHeight = preferredHeight;
+            }
             return t;
         }
 
@@ -173,11 +179,12 @@ namespace Aerofield
             _sidebar = panel.gameObject;
             var vl = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             vl.padding = new RectOffset(14, 14, 12, 12);
-            vl.spacing = 6;
+            vl.spacing = 5;
             vl.childControlWidth = true;
-            vl.childControlHeight = false;
+            vl.childControlHeight = true;
+            vl.childForceExpandHeight = false;
 
-            MakeText(panel, "訓練科目（A–G 基本級）", 15, Hex("23383e"));
+            MakeText(panel, "訓練科目（A–G 基本級）", 15, Hex("23383e"), TextAnchor.MiddleLeft, 24f);
 
             _moduleButtons.Clear();
             for (int i = 0; i < 7; i++)
@@ -189,14 +196,14 @@ namespace Aerofield
                 _moduleButtons.Add(b);
             }
 
-            MakeText(panel, "訓練設定（點擊切換）", 14, Hex("23383e"));
+            MakeText(panel, "訓練設定（點擊切換）", 14, Hex("23383e"), TextAnchor.MiddleLeft, 24f);
             _modeBtn = MakeButton(panel, "練習方式：導引練習", () => App.CycleMode(), Hex("f5f7f3"), Hex("23383e"), 32f);
             _levelBtn = MakeButton(panel, "考場級別：I 級 (80×20m)", () => App.CycleLevel(), Hex("f5f7f3"), Hex("23383e"), 32f);
             _assistBtn = MakeButton(panel, "飛行模式：定位模式（註記）", () => App.CycleAssist(), Hex("f5f7f3"), Hex("23383e"), 32f);
             _windBtn = MakeButton(panel, "來風方向：左側 270°", () => App.CycleWind(), Hex("f5f7f3"), Hex("23383e"), 32f);
 
             MakeButton(panel, "開始新訓練", () => App.ResetSession(), Hex("eef2ec"), Hex("23383e"), 34f);
-            MakeText(panel, "S：練習完成（不代表正式鑑評）。\n30 分鐘計時不含 A／G 檢查。", 11, Hex("6e817c"));
+            MakeText(panel, "S：練習完成（不代表正式鑑評）。\n30 分鐘計時不含 A／G 檢查。", 11, Hex("6e817c"), TextAnchor.UpperLeft, 34f);
         }
 
         private void BuildViewportOverlay(Transform root)
@@ -302,18 +309,19 @@ namespace Aerofield
 
         private void BuildFooter(Transform root)
         {
-            RectTransform foot = MakePanel(root, "FooterPanel", Color.white, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(308f, 16f), new Vector2(-18f, 174f));
+            RectTransform foot = MakePanel(root, "FooterPanel", Color.white, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(308f, 12f), new Vector2(-18f, 178f));
             _footer = foot.gameObject;
             var vl = foot.gameObject.AddComponent<VerticalLayoutGroup>();
-            vl.padding = new RectOffset(16, 16, 10, 10);
+            vl.padding = new RectOffset(16, 16, 8, 8);
             vl.spacing = 4;
             vl.childControlWidth = true;
-            vl.childControlHeight = false;
+            vl.childControlHeight = true;
+            vl.childForceExpandHeight = false;
 
-            _titleText = MakeText(foot, "", 17, Hex("23383e"));
-            _promptText = MakeText(foot, "", 14, Hex("23383e"));
-            _detailText = MakeText(foot, "", 12, Hex("6e817c"));
-            _hintText = MakeText(foot, "", 12, Hex("be5e2e"));
+            _titleText = MakeText(foot, "", 17, Hex("23383e"), TextAnchor.MiddleLeft, 24f);
+            _promptText = MakeText(foot, "", 13, Hex("23383e"), TextAnchor.MiddleLeft, 22f);
+            _detailText = MakeText(foot, "", 12, Hex("6e817c"), TextAnchor.MiddleLeft, 18f);
+            _hintText = MakeText(foot, "", 12, Hex("be5e2e"), TextAnchor.MiddleLeft, 18f);
 
             var progRow = new GameObject("ProgressRow");
             progRow.transform.SetParent(foot, false);
@@ -321,7 +329,9 @@ namespace Aerofield
             phl.spacing = 10;
             phl.childControlHeight = true;
             phl.childControlWidth = false;
-            progRow.AddComponent<LayoutElement>().minHeight = 18f;
+            var progLe = progRow.AddComponent<LayoutElement>();
+            progLe.minHeight = 14f;
+            progLe.preferredHeight = 14f;
 
             _progressText = MakeText(progRow.transform, "準備就緒", 11, Hex("6e817c"));
             _progressText.gameObject.AddComponent<LayoutElement>().minWidth = 210f;
@@ -376,7 +386,7 @@ namespace Aerofield
                 App.Controls.Reset();
             });
 
-            _statusText = MakeText(foot, "", 11, Hex("6e817c"));
+            _statusText = MakeText(foot, "", 11, Hex("6e817c"), TextAnchor.MiddleLeft, 16f);
         }
 
         private Toggle MakeToggle(Transform parent, string label, bool initial, Action<bool> onChanged)
@@ -557,6 +567,8 @@ namespace Aerofield
             }
 
             _hintText.text = (sim.Phase == "active" || sim.Phase == "awaitingEnd") ? sim.CorrectionHint() : sim.Notice;
+            _detailText.gameObject.SetActive(!string.IsNullOrEmpty(_detailText.text));
+            _hintText.gameObject.SetActive(!string.IsNullOrEmpty(_hintText.text));
 
             int total = (mod.Code == "A" || mod.Code == "G") ? TrainingSpec.GetChecklist(mod.Code).Count : sim.Steps.Count;
             int done = (mod.Code == "A" || mod.Code == "G") ? sim.CheckedCount : sim.StepIndex;

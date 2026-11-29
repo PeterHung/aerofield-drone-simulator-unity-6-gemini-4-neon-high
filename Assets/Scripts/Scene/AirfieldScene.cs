@@ -29,6 +29,7 @@ namespace Aerofield
 
         private Material _strobeOnMat;
         private Material _strobeOffMat;
+        private Font _worldFont;
         private string _lastLevel = "";
         private string _lastSig = "";
         private float _animTime;
@@ -36,6 +37,7 @@ namespace Aerofield
         public void Initialize(FlightEngine engine)
         {
             Engine = engine;
+            _worldFont = Resources.Load<Font>("Fonts/NotoSansTC");
             SetupLightingAndCamera();
             BuildStaticEnvironment();
 
@@ -84,11 +86,18 @@ namespace Aerofield
             string key = $"{ColorUtility.ToHtmlStringRGBA(color)}_{unshaded}_{transparent}";
             if (_matCache.TryGetValue(key, out Material cached)) return cached;
 
-            Shader shader = Shader.Find(unshaded ? "Unlit/Color" : "Standard");
-            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Sprites/Default");
-
-            var mat = new Material(shader);
+            Material template = Resources.Load<Material>(unshaded ? "Materials/DefaultUnlit" : "Materials/DefaultLit");
+            Material mat;
+            if (template != null)
+            {
+                mat = new Material(template);
+            }
+            else
+            {
+                Shader shader = Shader.Find(unshaded ? "Unlit/Color" : "Standard");
+                if (shader == null) shader = Shader.Find("Sprites/Default");
+                mat = new Material(shader);
+            }
             mat.color = color;
             if (!unshaded && mat.HasProperty("_Glossiness"))
                 mat.SetFloat("_Glossiness", 0.15f);
@@ -162,6 +171,12 @@ namespace Aerofield
             if (flat)
                 go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             var tm = go.AddComponent<TextMesh>();
+            if (_worldFont != null)
+            {
+                tm.font = _worldFont;
+                var mr = go.GetComponent<MeshRenderer>();
+                if (mr != null) mr.sharedMaterial = _worldFont.material;
+            }
             tm.text = text;
             tm.fontSize = fontSize;
             tm.characterSize = 0.12f;
